@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="calculator">
+    <input type="text" id="display" class="display" disabled>
+
+    <div class="buttons">
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('/')">/</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('*')">*</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('-')">-</button>
+
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+        <button class="operator" onclick="append('+')">+</button>
+        
+        <button class="operator" onclick="append('%')">%</button>
+        <button class="squareroot" onclick="append('Math.sqrt(')">√</button>
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="back" onclick="backspace()">⌫</button>
+    </div>
+
+    <div class="history" id="history"></div>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let historyBox = document.getElementById("history");
+
+function append(value) {
+    display.value += value;
+}
+
+function clearDisplay() {
+    display.value = "";
+}
+
+function backspace() {
+    display.value = display.value.slice(0, -1);
+}
+
+
+function calculate() {
+    try {
+        let expression = display.value;
+
+        expression = expression.replace(/(\d+)%/g, "($1/100)");
+
+        let result = Function('"use strict";return (' + expression + ')')();
+
+        addToHistory(display.value + " = " + result);
+        display.value = result;
+    } catch {
+        display.value = "Error";
+    }
+}
+function addToHistory(entry) {
+    let div = document.createElement("div");
+    div.textContent = entry;
+    historyBox.prepend(div);
+}
+
+// KEYBOARD SUPPORT
+document.addEventListener("keydown", function(e) {
+    if (!isNaN(e.key) || "+-*/.".includes(e.key)) {
+        append(e.key);
+    } else if (e.key === "Enter") {
+        calculate();
+    } else if (e.key === "Backspace") {
+        backspace();
+    } else if (e.key.toLowerCase() === "c") {
+        clearDisplay();
+    }
+});
+</script>
+
+</body>
+</html>
